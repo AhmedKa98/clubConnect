@@ -8,6 +8,14 @@ Un seul projet sert aux deux mini-projets de LSI3 (2026-2027) :
 
 ![Java 17](https://img.shields.io/badge/Java-17-orange) ![Tomcat 10.1](https://img.shields.io/badge/Tomcat-10.1-yellow) ![RMI](https://img.shields.io/badge/RMI-JNDI-green) ![JMS](https://img.shields.io/badge/JMS-ActiveMQ-red) ![SOAP](https://img.shields.io/badge/SOAP-JAX--WS-blue) ![REST](https://img.shields.io/badge/REST-Jersey-blue) ![MySQL 8](https://img.shields.io/badge/MySQL-8-informational)
 
+## Captures
+
+| Partie | Dossier |
+|---|---|
+| DAR (RMI, JMS, synchronisation) | [docs/captures/dar](docs/captures/dar) |
+| SOA (XML, SOAP, REST) | [docs/captures/soa](docs/captures/soa), requêtes SoapUI dans [docs/soapui](docs/soapui) |
+| Interface web | [docs/captures/interface](docs/captures/interface) |
+
 ## Architecture en bref
 
 ```
@@ -77,6 +85,34 @@ API JSON sous `http://localhost:8080/clubconnect/api`, utilisée par l'interface
 
 ![Tests REST](docs/captures/soa/rest-tests-crud.png)
 ![Conflit 409 dans l'interface](docs/captures/soa/rest-web-conflit-409.png)
+
+### Tester les services web (SoapUI et Postman)
+Tomcat doit être démarré (voir *Installation* plus bas).
+
+**SOAP avec SoapUI** : *File → New SOAP Project*, coller le WSDL `http://localhost:8080/clubconnect/ws/salles?wsdl`, puis remplacer le corps de chaque requête par un fichier de [`docs/soapui`](docs/soapui) :
+
+| Fichier | Résultat attendu |
+|---|---|
+| `01-getSalles.xml` | liste des salles |
+| `02-verifierDisponibilite.xml` | `true` ou `false` |
+| `03-reserverSalle.xml` | 1er envoi : réservation créée ; 2e envoi : SOAP Fault `CONFLIT` |
+| `04-reserverSalle-invalide.xml` | SOAP Fault `DONNEE_INVALIDE` |
+| `05-reserverSalle-introuvable.xml` | SOAP Fault `INTROUVABLE` |
+
+**REST avec Postman** (base `http://localhost:8080/clubconnect/api`, corps en *raw → JSON*) :
+
+| Requête | Corps / en-tête | Réponse attendue |
+|---|---|---|
+| `POST /auth/login` | `{"nom":"officer.dev","motDePasse":"officer123"}` | 200 + `jeton` |
+| `GET /clubs`, `GET /salles`, `GET /evenements` | | 200 + liste JSON |
+| `POST /salles` | en-tête `Authorization: Bearer <jeton>`, `{"nom":"Labo 9","capacite":30,"type":"LABO"}` | 201 |
+| `PUT /salles/{id}` puis `DELETE /salles/{id}` | même en-tête | 200 puis 204 |
+| `POST /clubs` sans en-tête | `{"nom":"Club test"}` | 401 |
+| `POST /salles` avec un nom déjà pris | en-tête, `{"nom":"Amphi A","capacite":10}` | 409 |
+| `GET /salles/9999` | | 404 |
+| `GET /planning.xml` | | XML conforme à `planning.xsd` |
+
+Les mêmes vérifications sont automatisées dans `scripts/tests-api.sh` (21 tests, capture ci-dessus).
 
 ### Interface graphique (web)
 Interface web adaptative (PC et téléphone) : événements, salles, QR de l'étudiant, scanner, classement. Autres captures : [`docs/captures/interface`](docs/captures/interface).
@@ -167,7 +203,10 @@ scripts/tests-api.sh   tests REST
 
 ## Répartition du travail
 
-| Membre | Partie |
-|---|---|
-| Omar | à compléter |
-| Ahmed | à compléter |
+Binôme LSI3 : **Omar Abdelkefi** ([@abdelkefiomar2025-oss](https://github.com/abdelkefiomar2025-oss)) et **Ahmed Karray** ([@AhmedKa98](https://github.com/AhmedKa98)).
+
+| Membre | Partie | Contenu |
+|---|---|---|
+| Omar | A : métier, données, RMI, XML | couche métier et base MySQL (JPA, schéma, données de test), service RMI + JNDI et borne de scan, threads et synchronisation (test 50 threads), XML / XSD / XPath / JAXB |
+| Ahmed | B : JMS, services web, interface | notifications JMS (ActiveMQ, JNDI) et moniteur JMS abonné durable, API REST (Jersey, JWT, codes HTTP), service SOAP (WSDL, SOAP Fault, client `wsimport`), interface web |
+| Les deux | | tests, captures, vidéo DAR, README |
