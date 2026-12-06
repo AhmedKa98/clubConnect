@@ -1,0 +1,18 @@
+<!-- SoapUI : opération reserverSalle.
+     1er envoi : <reservation> "Salle réservée, événement n°…".
+     2e envoi identique : SOAP Fault, détail SalleFault avec <code>CONFLIT</code>.
+     Si le créneau est déjà pris, changer le jour. -->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.clubconnect.fss/">
+  <soapenv:Body>
+    <soap:reserverSalle>
+      <demande>
+        <titre>Reunion scolarite (SoapUI)</titre>
+        <clubId>1</clubId>
+        <salleId>3</salleId>
+        <debut>2027-03-15T14:00:00</debut>
+        <fin>2027-03-15T16:00:00</fin>
+        <capacite>20</capacite>
+      </demande>
+    </soap:reserverSalle>
+  </soapenv:Body>
+</soapenv:Envelope>

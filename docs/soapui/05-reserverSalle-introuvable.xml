@@ -1,0 +1,14 @@
+<!-- SoapUI : ressource absente. Attendu : SOAP Fault, détail SalleFault avec <code>INTROUVABLE</code>. -->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.clubconnect.fss/">
+  <soapenv:Body>
+    <soap:reserverSalle>
+      <demande>
+        <titre>Salle inexistante</titre>
+        <clubId>1</clubId>
+        <salleId>999</salleId>
+        <debut>2027-03-17T14:00:00</debut>
+        <fin>2027-03-17T16:00:00</fin>
+      </demande>
+    </soap:reserverSalle>
+  </soapenv:Body>
+</soapenv:Envelope>

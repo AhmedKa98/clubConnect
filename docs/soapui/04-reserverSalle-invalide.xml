@@ -1,0 +1,17 @@
+<!-- SoapUI : règle métier violée. La salle 3 (Labo Info 3) n'a que 24 places.
+     Attendu : SOAP Fault, détail SalleFault avec <code>DONNEE_INVALIDE</code>
+     et le message "Capacité 50 supérieure à celle de la salle (24)". -->
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.clubconnect.fss/">
+  <soapenv:Body>
+    <soap:reserverSalle>
+      <demande>
+        <titre>Trop de monde</titre>
+        <clubId>1</clubId>
+        <salleId>3</salleId>
+        <debut>2027-03-16T14:00:00</debut>
+        <fin>2027-03-16T16:00:00</fin>
+        <capacite>50</capacite>
+      </demande>
+    </soap:reserverSalle>
+  </soapenv:Body>
+</soapenv:Envelope>
