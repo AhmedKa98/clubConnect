@@ -1,6 +1,0 @@
-<!-- SoapUI : opération getSalles. Attendu : la liste des salles en XML (objets Salle convertis par JAXB). -->
-<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:soap="http://soap.clubconnect.fss/">
-  <soapenv:Body>
-    <soap:getSalles/>
-  </soapenv:Body>
-</soapenv:Envelope>
