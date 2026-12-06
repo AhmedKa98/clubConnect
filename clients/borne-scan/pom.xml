@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>fss.clubconnect</groupId>
+    <artifactId>clubconnect-parent</artifactId>
+    <version>1.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>borne-scan</artifactId>
+  <name>ClubConnect - borne de scan (client RMI Swing)</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>fss.clubconnect</groupId>
+      <artifactId>clubconnect-rmi-api</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>borne-scan</finalName>
+    <plugins>
+      <!-- JAR exécutable autonome : java -jar clients/borne-scan/target/borne-scan.jar -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>fss.clubconnect.borne.BorneScan</mainClass>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>fss.clubconnect</groupId>
+    <artifactId>clubconnect-parent</artifactId>
+    <version>1.0</version>
+  </parent>
+  <artifactId>clubconnect-web</artifactId>
+  <packaging>war</packaging>
+  <name>ClubConnect - serveur (Tomcat 10.1)</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>fss.clubconnect</groupId>
+      <artifactId>clubconnect-rmi-api</artifactId>
+    </dependency>
+
+    <!-- Servlet API : fournie par Tomcat -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.0.0</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- REST : JAX-RS avec Jersey + JSON Jackson -->
+    <dependency>
+      <groupId>org.glassfish.jersey.containers</groupId>
+      <artifactId>jersey-container-servlet</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.inject</groupId>
+      <artifactId>jersey-hk2</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.glassfish.jersey.media</groupId>
+      <artifactId>jersey-media-json-jackson</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+    </dependency>
+
+    <!-- SOAP : Jakarta XML Web Services (RI) + JAXB -->
+    <dependency>
+      <groupId>com.sun.xml.ws</groupId>
+      <artifactId>jaxws-rt</artifactId>
+      <version>${jaxws.version}</version>
+    </dependency>
+    <!-- JAXB : fourni par jaxws-rt (com.sun.xml.bind:jaxb-impl + jaxb-core, versions alignées).
+         Ne PAS ajouter org.glassfish.jaxb:jaxb-runtime : deux implémentations JAXB dans WEB-INF/lib
+         se chargent dans un ordre qui dépend du système, et sous Windows la réponse SOAP Fault
+         était coupée net après <S:Body>. -->
+    <dependency>
+      <groupId>jakarta.xml.bind</groupId>
+      <artifactId>jakarta.xml.bind-api</artifactId>
+      <version>4.0.5</version>
+    </dependency>
+
+    <!-- Persistance : JPA/Hibernate + MySQL -->
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>${hibernate.version}</version>
+      <exclusions>
+        <!-- une seule implémentation JAXB dans le WAR : celle de jaxws-rt (voir plus haut) -->
+        <exclusion>
+          <groupId>org.glassfish.jaxb</groupId>
+          <artifactId>jaxb-runtime</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-hikaricp</artifactId>
+      <version>${hibernate.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
+      <version>${mysql.version}</version>
+    </dependency>
+
+    <!-- JMS : client ActiveMQ 5.15 (API javax.jms, comme dans le cours) -->
+    <dependency>
+      <groupId>org.apache.activemq</groupId>
+      <artifactId>activemq-client</artifactId>
+    </dependency>
+
+    <!-- Génération de l'image du QR code -->
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>3.5.3</version>
+    </dependency>
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>javase</artifactId>
+      <version>3.5.3</version>
+    </dependency>
+
+    <!-- Tests -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <version>2.3.232</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>clubconnect</finalName>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- une seule copie du schéma : xml/planning.xsd à la racine du dépôt -->
+      <resource>
+        <directory>${project.basedir}/../xml</directory>
+        <includes>
+          <include>planning.xsd</include>
+        </includes>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- tests de la couche métier sur une base H2 en mémoire (mode MySQL), sans RMI ni JMS -->
+          <systemPropertyVariables>
+            <DB_URL>jdbc:h2:mem:clubconnect;MODE=MySQL;DB_CLOSE_DELAY=-1</DB_URL>
+            <DB_USER>sa</DB_USER>
+            <DB_PASS></DB_PASS>
+            <DB_DDL>create-drop</DB_DDL>
+            <CLUBCONNECT_SANS_REPARTITION>true</CLUBCONNECT_SANS_REPARTITION>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+      </plugin>
+      <!-- mvn -pl clubconnect-web exec:java  => démonstration XML (XSD, XPath, JAXB) -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>fss.clubconnect.xml.XmlDemo</mainClass>
+          <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

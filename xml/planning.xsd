@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Schéma du planning des salles de ClubConnect FSS.
+  Valide la structure (salles puis événements) ET les valeurs :
+  longueurs de texte, bornes de capacité, énumération du type de salle,
+  dates xs:dateTime, identifiants uniques et référence événement -> salle.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:p="http://fss.tn/clubconnect/planning"
+           targetNamespace="http://fss.tn/clubconnect/planning"
+           elementFormDefault="qualified">
+
+  <!-- Types simples restreints -->
+  <xs:simpleType name="nomType">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="2"/>
+      <xs:maxLength value="80"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="capaciteType">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+      <xs:maxInclusive value="1000"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="typeSalleType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="AMPHI"/>
+      <xs:enumeration value="SALLE_TD"/>
+      <xs:enumeration value="LABO"/>
+      <xs:enumeration value="SALLE_REUNION"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Types complexes -->
+  <xs:complexType name="salleType">
+    <xs:sequence>
+      <xs:element name="nom" type="p:nomType"/>
+      <xs:element name="capacite" type="p:capaciteType"/>
+      <xs:element name="equipements" type="xs:string" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="type" type="p:typeSalleType" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="evenementType">
+    <xs:sequence>
+      <xs:element name="titre" type="p:nomType"/>
+      <xs:element name="club" type="p:nomType"/>
+      <xs:element name="debut" type="xs:dateTime"/>
+      <xs:element name="fin" type="xs:dateTime"/>
+      <xs:element name="capacite" type="p:capaciteType"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:positiveInteger" use="required"/>
+    <xs:attribute name="salle" type="xs:positiveInteger" use="required"/>
+  </xs:complexType>
+
+  <!-- Racine -->
+  <xs:element name="planning">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="salles">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="salle" type="p:salleType" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="evenements">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="evenement" type="p:evenementType" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="genereLe" type="xs:dateTime"/>
+    </xs:complexType>
+
+    <!-- Identifiants de salle uniques, et un événement ne peut viser qu'une salle existante -->
+    <xs:key name="cleSalle">
+      <xs:selector xpath="p:salles/p:salle"/>
+      <xs:field xpath="@id"/>
+    </xs:key>
+    <xs:unique name="evenementUnique">
+      <xs:selector xpath="p:evenements/p:evenement"/>
+      <xs:field xpath="@id"/>
+    </xs:unique>
+    <xs:keyref name="refSalle" refer="p:cleSalle">
+      <xs:selector xpath="p:evenements/p:evenement"/>
+      <xs:field xpath="@salle"/>
+    </xs:keyref>
+  </xs:element>
+</xs:schema>

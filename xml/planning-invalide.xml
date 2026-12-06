@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Document volontairement INVALIDE pour la démonstration (T14) :
+     capacité 0 (< 1), type de salle inconnu, date mal formée, événement qui vise une salle inexistante. -->
+<planning xmlns="http://fss.tn/clubconnect/planning">
+  <salles>
+    <salle id="1" type="AMPHI">
+      <nom>Amphi A</nom>
+      <capacite>0</capacite>
+    </salle>
+    <salle id="2" type="CUISINE">
+      <nom>X</nom>
+      <capacite>30</capacite>
+    </salle>
+  </salles>
+  <evenements>
+    <evenement id="1" salle="9">
+      <titre>Événement fantôme</titre>
+      <club>Club IEEE FSS</club>
+      <debut>05/12/2026 14h</debut>
+      <fin>2026-12-05T16:00:00</fin>
+      <capacite>10</capacite>
+    </evenement>
+  </evenements>
+</planning>

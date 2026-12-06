@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?><!-- Published by XML-WS Runtime (https://github.com/eclipse-ee4j/metro-jax-ws). Runtime's version is XML-WS Runtime 4.0.5 git-revision#c828e2e. --><xs:schema xmlns:tns="http://soap.clubconnect.fss/" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0" targetNamespace="http://soap.clubconnect.fss/">
+
+<xs:element name="SalleFault" nillable="true" type="tns:salleFaultInfo"/>
+
+<xs:element name="club" type="tns:club"/>
+
+<xs:element name="evenement" type="tns:evenement"/>
+
+<xs:element name="getSalles" type="tns:getSalles"/>
+
+<xs:element name="getSallesResponse" type="tns:getSallesResponse"/>
+
+<xs:element name="reserverSalle" type="tns:reserverSalle"/>
+
+<xs:element name="reserverSalleResponse" type="tns:reserverSalleResponse"/>
+
+<xs:element name="salle" type="tns:salle"/>
+
+<xs:element name="verifierDisponibilite" type="tns:verifierDisponibilite"/>
+
+<xs:element name="verifierDisponibiliteResponse" type="tns:verifierDisponibiliteResponse"/>
+
+<xs:complexType name="verifierDisponibilite">
+<xs:sequence>
+<xs:element name="salleId" type="xs:int"/>
+<xs:element name="debut" type="xs:string" minOccurs="0"/>
+<xs:element name="fin" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="verifierDisponibiliteResponse">
+<xs:sequence>
+<xs:element name="disponible" type="xs:boolean"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="salleFaultInfo">
+<xs:sequence>
+<xs:element name="code" type="xs:string" minOccurs="0"/>
+<xs:element name="message" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="reserverSalle">
+<xs:sequence>
+<xs:element name="demande" type="tns:reservationRequest" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="reservationRequest">
+<xs:sequence>
+<xs:element name="titre" type="xs:string"/>
+<xs:element name="clubId" type="xs:int"/>
+<xs:element name="salleId" type="xs:int"/>
+<xs:element name="debut" type="xs:string"/>
+<xs:element name="fin" type="xs:string"/>
+<xs:element name="capacite" type="xs:int" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="reserverSalleResponse">
+<xs:sequence>
+<xs:element name="reservation" type="tns:reservationResponse" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="reservationResponse">
+<xs:sequence>
+<xs:element name="message" type="xs:string" minOccurs="0"/>
+<xs:element name="evenement" type="tns:evenement" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="evenement">
+<xs:sequence>
+<xs:element name="id" type="xs:int" minOccurs="0"/>
+<xs:element name="titre" type="xs:string" minOccurs="0"/>
+<xs:element name="description" type="xs:string" minOccurs="0"/>
+<xs:element name="club" type="tns:club" minOccurs="0"/>
+<xs:element name="salle" type="tns:salle" minOccurs="0"/>
+<xs:element name="debut" type="xs:string" minOccurs="0"/>
+<xs:element name="fin" type="xs:string" minOccurs="0"/>
+<xs:element name="capacite" type="xs:int"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="club">
+<xs:sequence>
+<xs:element name="id" type="xs:int" minOccurs="0"/>
+<xs:element name="nom" type="xs:string" minOccurs="0"/>
+<xs:element name="description" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="salle">
+<xs:sequence>
+<xs:element name="id" type="xs:int" minOccurs="0"/>
+<xs:element name="nom" type="xs:string" minOccurs="0"/>
+<xs:element name="capacite" type="xs:int"/>
+<xs:element name="type" type="tns:typeSalle" minOccurs="0"/>
+<xs:element name="equipements" type="xs:string" minOccurs="0"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:complexType name="getSalles">
+<xs:sequence/>
+</xs:complexType>
+
+<xs:complexType name="getSallesResponse">
+<xs:sequence>
+<xs:element name="salle" type="tns:salle" minOccurs="0" maxOccurs="unbounded"/>
+</xs:sequence>
+</xs:complexType>
+
+<xs:simpleType name="typeSalle">
+<xs:restriction base="xs:string">
+<xs:enumeration value="AMPHI"/>
+<xs:enumeration value="SALLE_TD"/>
+<xs:enumeration value="LABO"/>
+<xs:enumeration value="SALLE_REUNION"/>
+</xs:restriction>
+</xs:simpleType>
+</xs:schema>

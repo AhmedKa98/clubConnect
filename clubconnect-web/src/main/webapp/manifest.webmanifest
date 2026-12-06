@@ -1,0 +1,10 @@
+{
+  "name": "ClubConnect FSS",
+  "short_name": "ClubConnect",
+  "description": "Le réseau des clubs de la Faculté des Sciences de Sfax",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#0f5257",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

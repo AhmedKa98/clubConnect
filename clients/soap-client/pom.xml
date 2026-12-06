@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>fss.clubconnect</groupId>
+    <artifactId>clubconnect-parent</artifactId>
+    <version>1.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>soap-client</artifactId>
+  <name>ClubConnect - client SOAP (proxy généré par wsimport)</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.sun.xml.ws</groupId>
+      <artifactId>jaxws-rt</artifactId>
+      <version>${jaxws.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>soap-client</finalName>
+    <plugins>
+      <!--
+        Étape 3 du cycle de vie : génération du proxy à partir du contrat WSDL.
+        Le WSDL et son XSD ont été copiés depuis http://localhost:8080/clubconnect/ws/salles?wsdl
+        (dossier src/main/wsdl) pour que le projet compile même serveur arrêté.
+        Équivalent en ligne de commande :
+          wsimport -keep -p fss.clubconnect.soap.client http://localhost:8080/clubconnect/ws/salles?wsdl
+      -->
+      <plugin>
+        <groupId>com.sun.xml.ws</groupId>
+        <artifactId>jaxws-maven-plugin</artifactId>
+        <version>${jaxws.version}</version>
+        <executions>
+          <execution>
+            <goals><goal>wsimport</goal></goals>
+            <configuration>
+              <wsdlDirectory>${project.basedir}/src/main/wsdl</wsdlDirectory>
+              <wsdlFiles><wsdlFile>SalleService.wsdl</wsdlFile></wsdlFiles>
+              <wsdlLocation>http://localhost:8080/clubconnect/ws/salles?wsdl</wsdlLocation>
+              <packageName>fss.clubconnect.soap.client</packageName>
+              <keep>true</keep>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Déclare les classes générées par wsimport comme sources : IntelliJ les voit (plus de rouge) -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <id>sources-wsimport</id>
+            <phase>generate-sources</phase>
+            <goals><goal>add-source</goal></goals>
+            <configuration>
+              <sources><source>${project.build.directory}/generated-sources/wsimport</source></sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                    <exclude>module-info.class</exclude>
+                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>fss.clubconnect.soapdemo.SoapClientDemo</mainClass>
+                  <manifestEntries><Multi-Release>true</Multi-Release></manifestEntries>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

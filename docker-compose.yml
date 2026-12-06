@@ -1,0 +1,47 @@
+# MySQL 8 + ActiveMQ pour ClubConnect. Lancement : docker compose up -d
+# Tomcat, la borne de scan et le moniteur JMS tournent sur le poste (hors Docker).
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: clubconnect-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: clubconnect
+      MYSQL_USER: clubconnect
+      MYSQL_PASSWORD: clubconnect
+      TZ: Africa/Tunis            # même heure que Tomcat pour les événements « en cours » du jeu de test
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"   # port 3307 sur le PC (3306 est souvent pris par un MySQL local)
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro   # joué au 1er démarrage seulement
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  activemq:
+    # image officielle Apache ; le broker 5.18 parle le même protocole OpenWire que le client 5.15 du cours
+    image: apache/activemq-classic:5.18.6
+    container_name: clubconnect-activemq
+    ports:
+      - "61616:61616"   # OpenWire (JMS)
+      - "8161:8161"     # console web : http://localhost:8161/admin (admin / admin)
+    volumes:
+      - activemq-data:/opt/apache-activemq/data   # messages persistants et abonnements durables
+
+  phpmyadmin:
+    # Consultation de la base dans le navigateur : http://localhost:8081 (root / root)
+    image: phpmyadmin:5
+    container_name: clubconnect-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "8081:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql-data:
+  activemq-data:

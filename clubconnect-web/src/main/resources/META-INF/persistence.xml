@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.0">
+  <persistence-unit name="clubconnect" transaction-type="RESOURCE_LOCAL">
+    <class>fss.clubconnect.model.Club</class>
+    <class>fss.clubconnect.model.Salle</class>
+    <class>fss.clubconnect.model.Utilisateur</class>
+    <class>fss.clubconnect.model.Evenement</class>
+    <class>fss.clubconnect.model.Presence</class>
+    <class>fss.clubconnect.model.BadgeObtenu</class>
+    <class>fss.clubconnect.model.Notification</class>
+    <exclude-unlisted-classes>true</exclude-unlisted-classes>
+    <properties>
+      <!-- URL, utilisateur et mot de passe : variables d'environnement DB_URL, DB_USER, DB_PASS (voir Config) -->
+      <property name="hibernate.connection.provider_class" value="org.hibernate.hikaricp.internal.HikariCPConnectionProvider"/>
+      <property name="hibernate.hikari.maximumPoolSize" value="20"/>
+      <property name="hibernate.show_sql" value="false"/>
+    </properties>
+  </persistence-unit>
+</persistence>

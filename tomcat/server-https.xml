@@ -1,0 +1,16 @@
+<!--
+  Connecteur HTTPS à coller dans $CATALINA_HOME/conf/server.xml, dans <Service name="Catalina">,
+  à côté du connecteur 8080. Le keystore est créé par tomcat/generer-keystore.(sh|bat)
+  puis copié dans $CATALINA_HOME/conf/keystore.p12.
+  Accès : https://localhost:8443/clubconnect/  (le navigateur signale un certificat auto-signé : continuer)
+  La caméra du téléphone n'est autorisée qu'en HTTPS : https://<IP du PC>:8443/clubconnect/
+-->
+<Connector port="8443" protocol="org.apache.coyote.http11.Http11NioProtocol"
+           maxThreads="150" SSLEnabled="true">
+    <SSLHostConfig>
+        <Certificate certificateKeystoreFile="conf/keystore.p12"
+                     certificateKeystorePassword="changeit"
+                     certificateKeystoreType="PKCS12"
+                     type="RSA"/>
+    </SSLHostConfig>
+</Connector>

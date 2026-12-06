@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f5257">
+  <title>ClubConnect FSS</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <a class="marque" href="#evenements"><img src="icone.svg" alt="" width="28" height="28"> ClubConnect <span>FSS</span></a>
+  <nav id="menu">
+    <a href="#evenements" data-vue="evenements">Événements</a>
+    <a href="#clubs" data-vue="clubs">Clubs</a>
+    <a href="#salles" data-vue="salles">Salles</a>
+    <a href="#classement" data-vue="classement">Classement</a>
+    <a href="#qr" data-vue="qr" class="si-etudiant">Mon QR</a>
+    <a href="#scanner" data-vue="scanner" class="si-officer">Scanner</a>
+  </nav>
+  <div class="compte">
+    <button id="cloche" class="si-connecte icone-btn" title="Notifications" aria-label="Notifications">🔔<b id="nbNotifs" hidden>0</b></button>
+    <span id="quiSuisJe" class="si-connecte"></span>
+    <button id="btnConnexion" class="btn">Connexion</button>
+    <button id="btnDeconnexion" class="btn secondaire si-connecte">Déconnexion</button>
+  </div>
+</header>
+
+<div id="panneauNotifs" class="panneau" hidden>
+  <h3>Notifications</h3>
+  <ul id="listeNotifs"><li class="vide">Aucune notification pour l'instant.</li></ul>
+</div>
+
+<main id="contenu">
+  <!-- ÉVÉNEMENTS -->
+  <section id="vue-evenements" class="vue">
+    <div class="entete-vue">
+      <h1>Événements</h1>
+      <button class="btn si-officer" id="btnNouvelEvt">+ Nouvel événement</button>
+    </div>
+    <div class="filtres">
+      <label>Club <select id="filtreClub"><option value="">Tous</option></select></label>
+      <label>Date <input type="date" id="filtreDate"></label>
+      <button class="btn secondaire" id="btnEffacerFiltres">Effacer</button>
+    </div>
+    <div id="listeEvenements" class="grille"></div>
+  </section>
+
+  <!-- CLUBS -->
+  <section id="vue-clubs" class="vue" hidden>
+    <div class="entete-vue">
+      <h1>Clubs</h1>
+      <button class="btn si-officer" id="btnNouveauClub">+ Nouveau club</button>
+    </div>
+    <div id="listeClubs" class="grille"></div>
+  </section>
+
+  <!-- SALLES -->
+  <section id="vue-salles" class="vue" hidden>
+    <div class="entete-vue">
+      <h1>Salles</h1>
+      <button class="btn si-officer" id="btnNouvelleSalle">+ Nouvelle salle</button>
+    </div>
+    <table class="tableau">
+      <thead><tr><th>Nom</th><th>Type</th><th>Capacité</th><th>Équipements</th><th class="si-officer"></th></tr></thead>
+      <tbody id="listeSalles"></tbody>
+    </table>
+    <p class="aide">Le planning complet est aussi disponible en XML validé par XSD : <a href="api/planning.xml" target="_blank">api/planning.xml</a></p>
+  </section>
+
+  <!-- CLASSEMENT -->
+  <section id="vue-classement" class="vue" hidden>
+    <h1>Classement</h1>
+    <div id="maPlace" class="carte accent" hidden></div>
+    <table class="tableau">
+      <thead><tr><th>Rang</th><th>Étudiant</th><th>Points</th><th>Présences</th></tr></thead>
+      <tbody id="listeClassement"></tbody>
+    </table>
+  </section>
+
+  <!-- MON QR (étudiant) -->
+  <section id="vue-qr" class="vue" hidden>
+    <h1>Mon QR de présence</h1>
+    <div class="qr-zone">
+      <div class="carte qr-carte">
+        <img id="imageQr" alt="QR code personnel" width="280" height="280">
+        <div class="compte-a-rebours"><div id="barreQr"></div></div>
+        <p class="aide">Nouveau code dans <b id="secondesQr">30</b> s. Une capture d'écran ancienne est refusée.</p>
+        <details><summary>Code texte (borne Java)</summary><code id="texteQr"></code></details>
+      </div>
+      <div class="carte">
+        <h2 id="monNom"></h2>
+        <p class="gros"><b id="mesPoints">0</b> points</p>
+        <p>Rang : <b id="monRang">-</b> · Présences : <b id="mesPresences">0</b></p>
+        <div id="mesBadges" class="badges"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCANNER (officer) -->
+  <section id="vue-scanner" class="vue" hidden>
+    <h1>Scanner les présences</h1>
+    <p class="aide">Le scan passe par l'objet distant RMI <code>ClubService</code> (même appel que la borne Java).</p>
+    <label class="bloc">Événement <select id="scanEvenement"></select></label>
+    <div class="scan-zone">
+      <div class="carte">
+        <div id="lecteur"></div>
+        <button class="btn" id="btnCamera">Activer la caméra</button>
+        <p class="aide">La caméra exige HTTPS sur téléphone (https://…:8443).</p>
+      </div>
+      <div class="carte">
+        <label class="bloc">Ou coller le code du QR
+          <input id="qrManuel" placeholder="12.59466821.Ab3...">
+        </label>
+        <button class="btn" id="btnScanManuel">Valider la présence</button>
+        <div id="resultatScan" class="resultat" hidden></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Fenêtre modale générique (connexion et formulaires) -->
+<dialog id="modale">
+  <form id="formModale" method="dialog">
+    <h2 id="titreModale"></h2>
+    <div id="champsModale"></div>
+    <p id="erreurModale" class="erreur" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn secondaire" id="btnAnnulerModale">Annuler</button>
+      <button type="submit" class="btn" id="btnValiderModale">Valider</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

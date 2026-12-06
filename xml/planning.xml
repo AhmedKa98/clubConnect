@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Planning des salles de la FSS (exemple conforme à planning.xsd) -->
+<planning xmlns="http://fss.tn/clubconnect/planning" genereLe="2026-12-04T08:00:00">
+  <salles>
+    <salle id="1" type="AMPHI">
+      <nom>Amphi A</nom>
+      <capacite>200</capacite>
+      <equipements>Vidéoprojecteur, sonorisation</equipements>
+    </salle>
+    <salle id="2" type="SALLE_TD">
+      <nom>Salle TD 12</nom>
+      <capacite>40</capacite>
+      <equipements>Tableau blanc</equipements>
+    </salle>
+    <salle id="3" type="LABO">
+      <nom>Labo Info 3</nom>
+      <capacite>24</capacite>
+      <equipements>24 PC, vidéoprojecteur</equipements>
+    </salle>
+    <salle id="4" type="SALLE_REUNION">
+      <nom>Salle des clubs</nom>
+      <capacite>15</capacite>
+    </salle>
+  </salles>
+  <evenements>
+    <evenement id="1" salle="1">
+      <titre>Conférence IA générative</titre>
+      <club>Club IEEE FSS</club>
+      <debut>2026-12-05T14:00:00</debut>
+      <fin>2026-12-05T16:00:00</fin>
+      <capacite>180</capacite>
+    </evenement>
+    <evenement id="2" salle="3">
+      <titre>Atelier Git et GitHub</titre>
+      <club>Club Développeurs FSS</club>
+      <debut>2026-12-05T10:00:00</debut>
+      <fin>2026-12-05T12:00:00</fin>
+      <capacite>24</capacite>
+    </evenement>
+    <evenement id="3" salle="2">
+      <titre>Tournoi d'échecs</titre>
+      <club>Club Échecs</club>
+      <debut>2026-12-06T09:00:00</debut>
+      <fin>2026-12-06T13:00:00</fin>
+      <capacite>32</capacite>
+    </evenement>
+    <evenement id="4" salle="3">
+      <titre>Hackathon de nuit</titre>
+      <club>Club Développeurs FSS</club>
+      <debut>2026-12-06T18:00:00</debut>
+      <fin>2026-12-06T23:00:00</fin>
+      <capacite>20</capacite>
+    </evenement>
+  </evenements>
+</planning>

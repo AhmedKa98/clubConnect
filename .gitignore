@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+*.log
+tomcat/keystore.p12
+dependency-reduced-pom.xml
